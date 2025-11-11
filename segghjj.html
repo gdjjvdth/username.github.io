@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة تحليل SEO واستخراج Meta Tags</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cbc;
+            --accent: #ff7e5f;
+            --light: #f5f7fa;
+            --dark: #2d3748;
+            --success: #48bb78;
+            --warning: #ed8936;
+            --danger: #f56565;
+            --gray: #718096;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+        
+        nav a:hover {
+            opacity: 0.8;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem 0;
+        }
+        
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .hero h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .hero p {
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .input-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        @media (min-width: 576px) {
+            .input-group {
+                flex-direction: row;
+            }
+        }
+        
+        input[type="url"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input[type="url"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 140px;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        button:disabled {
+            background-color: var(--gray);
+            cursor: not-allowed;
+        }
+        
+        .input-note {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .result-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .result-section {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-card h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .meta-tags, .seo-analysis {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .tag-item {
+            margin-bottom: 1rem;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 5px;
+            border-right: 3px solid var(--primary);
+        }
+        
+        .tag-name {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .tag-content {
+            word-break: break-word;
+            font-size: 0.9rem;
+        }
+        
+        .seo-item {
+            margin-bottom: 1rem;
+            padding: 10px;
+            border-right: 3px solid var(--primary);
+            background: var(--light);
+            border-radius: 5px;
+        }
+        
+        .seo-score {
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 5px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0% 0%, #e2e8f0 0% 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 1rem;
+            transition: background 1s ease;
+        }
+        
+        .score-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            display: none;
+            background-color: #fed7d7;
+            color: #c53030;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            border-right: 4px solid var(--danger);
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-good {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status-medium {
+            background-color: #feebc8;
+            color: #744210;
+        }
+        
+        .status-poor {
+            background-color: #fed7d7;
+            color: #742a2a;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        @media (min-width: 768px) {
+            .footer-content {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: right;
+            }
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: var(--accent);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #cbd5e0;
+        }
+        
+        .url-display {
+            background-color: var(--light);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+        
+        .url-display strong {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>محلل SEO</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-home"></i> الرئيسية</a></li>
+                        <li><a href="#"><i class="fas fa-info-circle"></i> حول</a></li>
+                        <li><a href="#"><i class="fas fa-envelope"></i> اتصل بنا</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <section class="hero">
+                <h2>أداة تحليل SEO واستخراج Meta Tags</h2>
+                <p>حلل أي موقع إلكتروني لاستخراج علامات meta وتحسين محركات البحث (SEO) للحصول على رؤية أفضل في نتائج البحث</p>
+            </section>
+            
+            <section class="input-section">
+                <div class="error-message" id="errorMessage"></div>
+                <div class="input-group">
+                    <input type="url" id="urlInput" placeholder="https://example.com" required>
+                    <button id="analyzeBtn">
+                        <i class="fas fa-search"></i>
+                        تحليل الموقع
+                    </button>
+                </div>
+                <p class="input-note">أدخل عنوان URL الكامل للموقع الذي تريد تحليله (مثال: https://example.com)</p>
+            </section>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>جاري تحليل الموقع واستخراج البيانات...</p>
+            </div>
+            
+            <section class="result-section" id="results" style="display: none;">
+                <div class="result-card">
+                    <h2><i class="fas fa-tags"></i> Meta Tags المستخرجة</h2>
+                    <div class="url-display">
+                        <strong>الموقع المُحلّل:</strong> <span id="analyzedUrl"></span>
+                    </div>
+                    <div class="meta-tags" id="metaTags">
+                        <div class="empty-state">
+                            <i class="fas fa-tags"></i>
+                            <p>سيتم عرض علامات Meta هنا بعد تحليل الموقع</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <h2><i class="fas fa-chart-bar"></i> تحليل SEO</h2>
+                    <div class="seo-analysis" id="seoAnalysis">
+                        <div class="empty-state">
+                            <i class="fas fa-chart-bar"></i>
+                            <p>سيتم عرض تحليل SEO هنا بعد تحليل الموقع</p>
+                        </div>
+                    </div>
+                    
+                    <div class="seo-score">
+                        <div>
+                            <h3>نتيجة SEO</h3>
+                            <p>بناءً على تحليل meta tags ومحتوى الصفحة</p>
+                        </div>
+                        <div class="score-circle">
+                            <div class="score-text" id="seoScore">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <p>© 2023 أداة تحليل SEO - جميع الحقوق محفوظة</p>
+                </div>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const urlInput = document.getElementById('urlInput');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const metaTagsContainer = document.getElementById('metaTags');
+            const seoAnalysisContainer = document.getElementById('seoAnalysis');
+            const seoScore = document.getElementById('seoScore');
+            const errorMessage = document.getElementById('errorMessage');
+            const analyzedUrl = document.getElementById('analyzedUrl');
+            
+            // إضافة أمثلة على الروابط لسهولة الاختبار
+            urlInput.value = 'https://example.com';
+            
+            analyzeBtn.addEventListener('click', function() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showError('يرجى إدخال عنوان URL صحيح');
+                    return;
+                }
+                
+                // التحقق من صحة عنوان URL
+                if (!isValidUrl(url)) {
+                    showError('يرجى إدخال عنوان URL صحيح يبدأ بـ http:// أو https://');
+                    return;
+                }
+                
+                // إخفاء أي رسالة خطأ سابقة
+                hideError();
+                
+                // إظهار مؤشر التحميل
+                loading.style.display = 'block';
+                results.style.display = 'none';
+                analyzeBtn.disabled = true;
+                
+                // استخراج وتحليل البيانات الفعلية
+                analyzeWebsite(url);
+            });
+            
+            function isValidUrl(string) {
+                try {
+                    new URL(string);
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+            
+            function hideError() {
+                errorMessage.style.display = 'none';
+            }
+            
+            async function analyzeWebsite(url) {
+                try {
+                    // استخدام CORS proxy لتجنب مشاكل CORS
+                    const proxyUrl = 'https://api.allorigins.win/raw?url=';
+                    const targetUrl = encodeURIComponent(url);
+                    
+                    const response = await fetch(proxyUrl + targetUrl);
+                    
+                    if (!response.ok) {
+                        throw new Error('تعذر جلب محتوى الموقع. قد يكون الموقع محميًا أو غير متاح.');
+                    }
+                    
+                    const html = await response.text();
+                    
+                    // إخفاء مؤشر التحميل
+                    loading.style.display = 'none';
+                    
+                    // عرض النتائج
+                    results.style.display = 'grid';
+                    analyzeBtn.disabled = false;
+                    
+                    // عرض عنوان URL المُحلل
+                    analyzedUrl.textContent = url;
+                    
+                    // استخراج وتحليل البيانات
+                    extractMetaTags(html);
+                    performSeoAnalysis(html, url);
+                    
+                } catch (error) {
+                    loading.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                    showError(error.message);
+                }
+            }
+            
+            function extractMetaTags(html) {
+                const metaTagsContainer = document.getElementById('metaTags');
+                metaTagsContainer.innerHTML = '';
+                
+                // إنشاء DOM parser لتحليل HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // استخراج title
+                const title = doc.querySelector('title');
+                if (title) {
+                    addMetaTagItem('title', title.textContent);
+                }
+                
+                // استخراج جميع meta tags
+                const metaTags = doc.querySelectorAll('meta');
+                const extractedTags = [];
+                
+                metaTags.forEach(meta => {
+                    const name = meta.getAttribute('name') || meta.getAttribute('property');
+                    const content = meta.getAttribute('content');
+                    
+                    if (name && content) {
+                        extractedTags.push({ name, content });
+                    }
+                });
+                
+                // إضافة meta tags إلى الواجهة
+                if (extractedTags.length === 0) {
+                    metaTagsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>لم يتم العثور على أي علامات Meta في هذا الموقع</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                extractedTags.forEach(tag => {
+                    addMetaTagItem(tag.name, tag.content);
+                });
+            }
+            
+            function addMetaTagItem(name, content) {
+                const metaTagsContainer = document.getElementById('metaTags');
+                
+                const tagItem = document.createElement('div');
+                tagItem.className = 'tag-item';
+                
+                const tagName = document.createElement('div');
+                tagName.className = 'tag-name';
+                tagName.textContent = name;
+                
+                const tagContent = document.createElement('div');
+                tagContent.className = 'tag-content';
+                tagContent.textContent = content;
+                
+                tagItem.appendChild(tagName);
+                tagItem.appendChild(tagContent);
+                metaTagsContainer.appendChild(tagItem);
+            }
+            
+            function performSeoAnalysis(html, url) {
+                const seoAnalysisContainer = document.getElementById('seoAnalysis');
+                seoAnalysisContainer.innerHTML = '';
+                
+                // إنشاء DOM parser لتحليل HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                let seoScore = 0;
+                const maxScore = 100;
+                const analysisResults = [];
+                
+                // 1. تحليل عنوان الصفحة
+                const title = doc.querySelector('title');
+                if (title && title.textContent.trim().length > 0) {
+                    const titleLength = title.textContent.trim().length;
+                    if (titleLength >= 10 && titleLength <= 60) {
+                        analysisResults.push({
+                            title: 'عنوان الصفحة',
+                            status: 'good',
+                            description: `عنوان الصفحة جيد (${titleLength} حرف)`,
+                            score: 10
+                        });
+                    } else {
+                        analysisResults.push({
+                            title: 'عنوان الصفحة',
+                            status: titleLength < 10 ? 'poor' : 'medium',
+                            description: `عنوان الصفحة ${titleLength < 10 ? 'قصير جدًا' : 'طويل'} (${titleLength} حرف)`,
+                            score: titleLength < 10 ? 3 : 7
+                        });
+                    }
+                } else {
+                    analysisResults.push({
+                        title: 'عنوان الصفحة',
+                        status: 'poor',
+                        description: 'لم يتم العثور على عنوان للصفحة',
+                        score: 0
+                    });
+                }
+                
+                // 2. تحليل وصف الصفحة
+                const description = doc.querySelector('meta[name="description"]');
+                if (description) {
+                    const descLength = description.getAttribute('content').length;
+                    if (descLength >= 50 && descLength <= 160) {
+                        analysisResults.push({
+                            title: 'وصف الصفحة',
+                            status: 'good',
+                            description: `وصف الصفحة جيد (${descLength} حرف)`,
+                            score: 10
+                        });
+                    } else {
+                        analysisResults.push({
+                            title: 'وصف الصفحة',
+                            status: descLength < 50 ? 'poor' : 'medium',
+                            description: `وصف الصفحة ${descLength < 50 ? 'قصير جدًا' : 'طويل'} (${descLength} حرف)`,
+                            score: descLength < 50 ? 3 : 7
+                        });
+                    }
+                } else {
+                    analysisResults.push({
+                        title: 'وصف الصفحة',
+                        status: 'poor',
+                        description: 'لم يتم العثور على وصف للصفحة',
+                        score: 0
+                    });
+                }
+                
+                // 3. تحليل الكلمات المفتاحية
+                const keywords = doc.querySelector('meta[name="keywords"]');
+                if (keywords) {
+                    analysisResults.push({
+                        title: 'الكلمات المفتاحية',
+                        status: 'good',
+                        description: 'تم العثور على كلمات مفتاحية',
+                        score: 8
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'الكلمات المفتاحية',
+                        status: 'medium',
+                        description: 'لم يتم العثور على كلمات مفتاحية',
+                        score: 4
+                    });
+                }
+                
+                // 4. تحليل Open Graph tags
+                const ogTags = doc.querySelectorAll('meta[property^="og:"]');
+                if (ogTags.length >= 3) {
+                    analysisResults.push({
+                        title: 'علامات Open Graph',
+                        status: 'good',
+                        description: `تم العثور على ${ogTags.length} علامة Open Graph`,
+                        score: 10
+                    });
+                } else if (ogTags.length > 0) {
+                    analysisResults.push({
+                        title: 'علامات Open Graph',
+                        status: 'medium',
+                        description: `تم العثور على ${ogTags.length} علامة Open Graph فقط`,
+                        score: 5
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'علامات Open Graph',
+                        status: 'poor',
+                        description: 'لم يتم العثور على أي علامات Open Graph',
+                        score: 0
+                    });
+                }
+                
+                // 5. تحليل علامات H1
+                const h1Tags = doc.querySelectorAll('h1');
+                if (h1Tags.length === 1) {
+                    analysisResults.push({
+                        title: 'علامات H1',
+                        status: 'good',
+                        description: 'يوجد علامة H1 واحدة فقط في الصفحة',
+                        score: 10
+                    });
+                } else if (h1Tags.length > 1) {
+                    analysisResults.push({
+                        title: 'علامات H1',
+                        status: 'medium',
+                        description: `يوجد ${h1Tags.length} علامة H1 في الصفحة (يفضل وجود واحدة فقط)`,
+                        score: 5
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'علامات H1',
+                        status: 'poor',
+                        description: 'لم يتم العثور على أي علامات H1 في الصفحة',
+                        score: 0
+                    });
+                }
+                
+                // 6. تحليل الصور البديلة
+                const images = doc.querySelectorAll('img');
+                let imagesWithAlt = 0;
+                
+                images.forEach(img => {
+                    if (img.getAttribute('alt') && img.getAttribute('alt').trim().length > 0) {
+                        imagesWithAlt++;
+                    }
+                });
+                
+                const altPercentage = images.length > 0 ? Math.round((imagesWithAlt / images.length) * 100) : 100;
+                
+                if (altPercentage >= 80) {
+                    analysisResults.push({
+                        title: 'الصور البديلة',
+                        status: 'good',
+                        description: `${altPercentage}% من الصور تحتوي على نص بديل`,
+                        score: 10
+                    });
+                } else if (altPercentage >= 50) {
+                    analysisResults.push({
+                        title: 'الصور البديلة',
+                        status: 'medium',
+                        description: `${altPercentage}% من الصور تحتوي على نص بديل`,
+                        score: 6
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'الصور البديلة',
+                        status: 'poor',
+                        description: `${altPercentage}% من الصور تحتوي على نص بديل`,
+                        score: 2
+                    });
+                }
+                
+                // 7. تحليل الروابط
+                const links = doc.querySelectorAll('a');
+                let internalLinks = 0;
+                let externalLinks = 0;
+                
+                links.forEach(link => {
+                    const href = link.getAttribute('href');
+                    if (href) {
+                        if (href.startsWith('/') || href.includes(url)) {
+                            internalLinks++;
+                        } else if (href.startsWith('http')) {
+                            externalLinks++;
+                        }
+                    }
+                });
+                
+                analysisResults.push({
+                    title: 'الروابط',
+                    status: 'good',
+                    description: `${internalLinks} روابط داخلية، ${externalLinks} روابط خارجية`,
+                    score: 8
+                });
+                
+                // 8. تحليل viewport
+                const viewport = doc.querySelector('meta[name="viewport"]');
+                if (viewport) {
+                    analysisResults.push({
+                        title: 'Viewport',
+                        status: 'good',
+                        description: 'تم تعيين Viewport للتوافق مع الجوال',
+                        score: 10
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'Viewport',
+                        status: 'poor',
+                        description: 'لم يتم تعيين Viewport للتوافق مع الجوال',
+                        score: 0
+                    });
+                }
+                
+                // 9. تحليل robots
+                const robots = doc.querySelector('meta[name="robots"]');
+                if (robots) {
+                    analysisResults.push({
+                        title: 'Robots',
+                        status: 'good',
+                        description: 'تم تعيين إعدادات Robots',
+                        score: 8
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'Robots',
+                        status: 'medium',
+                        description: 'لم يتم تعيين إعدادات Robots',
+                        score: 5
+                    });
+                }
+                
+                // 10. تحليل canonical
+                const canonical = doc.querySelector('link[rel="canonical"]');
+                if (canonical) {
+                    analysisResults.push({
+                        title: 'Canonical URL',
+                        status: 'good',
+                        description: 'تم تعيين Canonical URL',
+                        score: 8
+                    });
+                } else {
+                    analysisResults.push({
+                        title: 'Canonical URL',
+                        status: 'medium',
+                        description: 'لم يتم تعيين Canonical URL',
+                        score: 4
+                    });
+                }
+                
+                // حساب النتيجة الإجمالية
+                let totalScore = 0;
+                analysisResults.forEach(result => {
+                    totalScore += result.score;
+                });
+                
+                const finalScore = Math.round((totalScore / maxScore) * 100);
+                
+                // عرض النتائج
+                analysisResults.forEach(item => {
+                    const seoItem = document.createElement('div');
+                    seoItem.className = 'seo-item';
+                    
+                    let statusClass = '';
+                    let statusText = '';
+                    
+                    if (item.status === 'good') {
+                        statusClass = 'status-good';
+                        statusText = 'جيد';
+                    } else if (item.status === 'medium') {
+                        statusClass = 'status-medium';
+                        statusText = 'متوسط';
+                    } else {
+                        statusClass = 'status-poor';
+                        statusText = 'ضعيف';
+                    }
+                    
+                    seoItem.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>${item.title}</strong>
+                            <span class="status ${statusClass}">${statusText}</span>
+                        </div>
+                        <p style="margin-top: 5px; font-size: 0.9rem;">${item.description}</p>
+                    `;
+                    
+                    seoAnalysisContainer.appendChild(seoItem);
+                });
+                
+                // تحديث نتيجة SEO
+                document.getElementById('seoScore').textContent = `${finalScore}%`;
+                
+                // تحديث دائرة النتيجة
+                const scoreCircle = document.querySelector('.score-circle');
+                scoreCircle.style.background = `conic-gradient(var(--success) 0% ${finalScore}%, #e2e8f0 ${finalScore}% 100%)`;
+            }
+        });
+    </script>
+</body>
+</html>
